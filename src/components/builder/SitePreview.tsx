@@ -1,9 +1,10 @@
 import { ArrowLeft, Download, Monitor, Smartphone } from "lucide-react";
 import { useMemo, useState } from "react";
-import { buildSiteHtml, type Business } from "@/lib/business";
+import { buildSiteHtml, type Business, type SiteExtras, type Theme } from "@/lib/business";
+import { ThemePicker } from "./ThemePicker";
 
-export function SitePreview({ business, onBack }: { business: Business; onBack: () => void }) {
-  const html = useMemo(() => buildSiteHtml(business), [business]);
+export function SitePreview({ business, theme, onTheme, logo, photos, onBack }: { business: Business; theme: Theme; onTheme: (t: Theme) => void; logo: string; photos: string[]; onBack: () => void }) {
+  const html = useMemo(() => { const x: SiteExtras = { theme, photos }; if (logo) x.logo = logo; return buildSiteHtml(business, x); }, [business, theme, logo, photos]);
   const [mobile, setMobile] = useState(false);
   const download = () => {
     const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
@@ -26,6 +27,7 @@ export function SitePreview({ business, onBack }: { business: Business; onBack: 
           <button onClick={download} className={`${btn} flex-1 bg-primary text-primary-foreground shadow-soft hover:bg-emerald-deep`}><Download className="h-4 w-4" /> Download Website</button>
         </div>
       </div>
+      <ThemePicker category={business.category} theme={theme} onChange={onTheme} />
       <div className={`mx-auto overflow-hidden rounded-3xl border border-border bg-card p-2 shadow-soft transition-all ${mobile ? "max-w-[400px]" : "max-w-full"}`}>
         <iframe title={`${business.name} website preview`} srcDoc={html} sandbox="allow-popups" className="h-[70vh] w-full rounded-2xl bg-white" />
       </div>

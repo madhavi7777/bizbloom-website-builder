@@ -33,6 +33,20 @@ export function splitServices(s: string) {
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 
+export type Theme = { name: string; a: string; b: string };
+export type SiteExtras = { theme?: Theme; logo?: string; photos?: string[] };
+
+export const themes: Record<Business["category"], Theme[]> = {
+  Cafe: [{ name: "Espresso", a: "#6b4226", b: "#f6efe6" }, { name: "Matcha", a: "#4f6b3a", b: "#f1f5ea" }, { name: "Mocha Night", a: "#3b2f2f", b: "#efe9e4" }],
+  Restaurant: [{ name: "Terracotta", a: "#9a2f1f", b: "#fbf3ec" }, { name: "Olive Grove", a: "#5a5f2a", b: "#f6f5ea" }, { name: "Midnight", a: "#1f2a44", b: "#eef1f7" }],
+  Bakery: [{ name: "Golden Crust", a: "#b5652b", b: "#fdf5e8" }, { name: "Strawberry", a: "#b23a5a", b: "#fdf0f3" }, { name: "Vanilla Sky", a: "#4a6c8c", b: "#f2f6fa" }],
+  Salon: [{ name: "Plum", a: "#7a3e6c", b: "#fbf1f6" }, { name: "Rose Gold", a: "#a8605a", b: "#fbf2ef" }, { name: "Charcoal", a: "#2e2e33", b: "#f2f2f4" }],
+  Shop: [{ name: "Emerald", a: "#0f6b4f", b: "#f2f8f4" }, { name: "Ocean", a: "#1d5f8a", b: "#eef5fa" }, { name: "Amber", a: "#a0621a", b: "#fcf5ea" }],
+};
+export const defaultTheme = (c: Business["category"]) => themes[c][0]!;
+const hex = (s: string) => (/^#[0-9a-fA-F]{6}$/.test(s) ? s : "#333333");
+const img = (s: string) => (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : "");
+
 const palettes: Record<Business["category"], { a: string; b: string; tag: string }> = {
   Cafe: { a: "#6b4226", b: "#f6efe6", tag: "Freshly brewed, every day" },
   Restaurant: { a: "#9a2f1f", b: "#fbf3ec", tag: "Good food, warm welcome" },
@@ -41,8 +55,12 @@ const palettes: Record<Business["category"], { a: string; b: string; tag: string
   Shop: { a: "#0f6b4f", b: "#f2f8f4", tag: "Quality you can count on" },
 };
 
-export function buildSiteHtml(b: Business) {
-  const p = palettes[b.category];
+export function buildSiteHtml(b: Business, x: SiteExtras = {}) {
+  const t = x.theme ?? defaultTheme(b.category);
+  const p = { a: hex(t.a), b: hex(t.b), tag: palettes[b.category].tag };
+  const logo = x.logo ? img(x.logo) : "";
+  const photos = (x.photos ?? []).map(img).filter(Boolean);
+  const gallery = photos.length ? `<section><div class="w"><h2>Gallery</h2><div class="g">${photos.map((u, i) => `<img src="${u}" alt="${esc(b.name)} photo ${i + 1}">`).join("")}</div></div></section>` : "";
   const services = splitServices(b.services).map((s) => `<li>${esc(s)}</li>`).join("");
   const tel = b.phone.replace(/[^\d+]/g, "");
   const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`;
@@ -59,10 +77,11 @@ header h1{font-size:clamp(34px,6vw,58px);margin:14px 0}header p{max-width:620px;
 section{padding:70px 0}h2{font-size:32px;margin-bottom:24px;text-align:center}ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 li{background:${p.b};border-radius:16px;padding:20px;font-weight:600;border-left:4px solid ${p.a}}.c{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .card{border:1px solid #eee;border-radius:18px;padding:24px}.card span{font-size:13px;color:#777;text-transform:uppercase;letter-spacing:.08em}.card a,.card p{display:block;margin-top:6px;color:#222;font-weight:600;text-decoration:none;font-size:17px}
+nav .l{display:flex;align-items:center;gap:10px;min-width:0}nav img{height:38px;width:38px;object-fit:cover;border-radius:10px}header img.logo{height:96px;width:96px;object-fit:cover;border-radius:24px;margin-bottom:18px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.g img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;display:block}
 footer{background:#1d1d1d;color:#bbb;text-align:center;padding:26px;font-size:14px}</style></head><body>
-<nav><div class="w"><b>${esc(b.name)}</b><a class="btn" href="tel:${tel}">Call us</a></div></nav>
-<header><div class="w"><small>${b.category} · ${p.tag}</small><h1>${esc(b.name)}</h1><p>${esc(b.description)}</p><a class="btn" href="#contact">Visit or call us</a></div></header>
-<section><div class="w"><h2>${b.category === "Salon" ? "Our services" : "What we offer"}</h2><ul>${services}</ul></div></section>
+<nav><div class="w"><div class="l">${logo ? `<img src="${logo}" alt="">` : ""}<b>${esc(b.name)}</b></div><a class="btn" href="tel:${tel}">Call us</a></div></nav>
+<header><div class="w">${logo ? `<img class="logo" src="${logo}" alt="${esc(b.name)} logo"><br>` : ""}<small>${b.category} · ${p.tag}</small><h1>${esc(b.name)}</h1><p>${esc(b.description)}</p><a class="btn" href="#contact">Visit or call us</a></div></header>
+<section><div class="w"><h2>${b.category === "Salon" ? "Our services" : "What we offer"}</h2><ul>${services}</ul></div></section>${gallery}
 <section id="contact" style="background:${p.b}"><div class="w"><h2>Find us</h2><div class="c">
 <div class="card"><span>Phone</span><a href="tel:${tel}">${esc(b.phone)}</a></div>
 <div class="card"><span>Address</span><a href="${map}" target="_blank" rel="noopener">${esc(b.address)}</a></div></div></div></section>

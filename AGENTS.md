@@ -31,3 +31,4 @@ use the editor.
 
 - Landing page sections live in src/components/landing/ as small reusable components; why: keeps the route file thin.
 - Generated business sites are built as a single self-contained HTML string (src/lib/business.ts) used for both the iframe preview and download; why: preview and download always match.
+- Uploaded logo/photos are resized in the browser and embedded as data URLs (src/lib/images.ts); why: the downloaded site stays one self-contained file.

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Navbar } from "@/components/landing/Navbar";
 import { BusinessForm } from "@/components/builder/BusinessForm";
 import { SitePreview } from "@/components/builder/SitePreview";
-import { emptyDraft, validateBusiness, type Business, type BusinessDraft } from "@/lib/business";
+import { defaultTheme, emptyDraft, type Theme, validateBusiness, type Business, type BusinessDraft } from "@/lib/business";
 
 export const Route = createFileRoute("/create")({
   head: () => ({
@@ -23,11 +23,15 @@ function CreatePage() {
   const [draft, setDraft] = useState<BusinessDraft>(emptyDraft);
   const [errors, setErrors] = useState<Partial<Record<keyof Business, string>>>({});
   const [site, setSite] = useState<Business | null>(null);
+  const [theme, setTheme] = useState<Theme | null>(null);
+  const [themeFor, setThemeFor] = useState("");
+  const [logo, setLogo] = useState("");
+  const [photos, setPhotos] = useState<string[]>([]);
   const top = () => window.scrollTo({ top: 0, behavior: "smooth" });
   const submit = () => {
     const r = validateBusiness(draft);
     setErrors(r.errors);
-    if (r.data) { setSite(r.data); top(); }
+    if (r.data) { const c = r.data.category; if (!theme || themeFor !== c) { setTheme(defaultTheme(c)); setThemeFor(c); } setSite(r.data); top(); }
     else document.getElementById(Object.keys(r.errors)[0] ?? "")?.focus();
   };
   return (
@@ -43,9 +47,9 @@ function CreatePage() {
           </p>
         </div>
         {site ? (
-          <SitePreview business={site} onBack={() => { setSite(null); top(); }} />
+          <SitePreview business={site} theme={theme ?? defaultTheme(site.category)} onTheme={setTheme} logo={logo} photos={photos} onBack={() => { setSite(null); top(); }} />
         ) : (
-          <BusinessForm draft={draft} errors={errors} onSubmit={submit} onChange={(k, v) => { setDraft((d) => ({ ...d, [k]: v })); if (errors[k]) setErrors((e) => { const n = { ...e }; delete n[k]; return n; }); }} />
+          <BusinessForm draft={draft} logo={logo} photos={photos} onLogo={setLogo} onPhotos={setPhotos} errors={errors} onSubmit={submit} onChange={(k, v) => { setDraft((d) => ({ ...d, [k]: v })); if (errors[k]) setErrors((e) => { const n = { ...e }; delete n[k]; return n; }); }} />
         )}
       </main>
     </div>

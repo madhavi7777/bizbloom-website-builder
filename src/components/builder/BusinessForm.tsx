@@ -1,4 +1,5 @@
 import { Sparkles } from "lucide-react";
+import { ImageUploads } from "./ImageUploads";
 import { categories, type Business, type BusinessDraft } from "@/lib/business";
 
 type Props = {
@@ -6,6 +7,10 @@ type Props = {
   errors: Partial<Record<keyof Business, string>>;
   onChange: (key: keyof BusinessDraft, value: string) => void;
   onSubmit: () => void;
+  logo: string;
+  photos: string[];
+  onLogo: (v: string) => void;
+  onPhotos: (v: string[]) => void;
 };
 
 const input = "mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 text-base outline-hidden transition focus:border-primary focus:ring-3 focus:ring-ring/20";
@@ -20,7 +25,7 @@ function Field({ id, label, hint, error, children }: { id: string; label: string
   );
 }
 
-export function BusinessForm({ draft, errors, onChange, onSubmit }: Props) {
+export function BusinessForm({ draft, errors, onChange, onSubmit, logo, photos, onLogo, onPhotos }: Props) {
   const a = (k: keyof Business) => ({ id: k, value: draft[k], "aria-invalid": !!errors[k], "aria-describedby": errors[k] ? `${k}-err` : undefined, onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => onChange(k, e.target.value) });
   return (
     <form noValidate onSubmit={(e) => { e.preventDefault(); onSubmit(); }} className="animate-rise rounded-3xl border border-border bg-card p-6 shadow-soft sm:p-10">
@@ -44,6 +49,7 @@ export function BusinessForm({ draft, errors, onChange, onSubmit }: Props) {
             <textarea {...a("services")} rows={4} className={input} />
           </Field>
         </div>
+        <ImageUploads logo={logo} photos={photos} onLogo={onLogo} onPhotos={onPhotos} />
       </div>
       <button type="submit" className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-8 py-4 text-base font-semibold text-primary-foreground shadow-soft transition-all hover:-translate-y-0.5 hover:bg-emerald-deep sm:w-auto">
         <Sparkles className="h-5 w-5" /> Generate Website

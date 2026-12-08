@@ -20,3 +20,16 @@ describe("business form", () => {
     expect(html).toContain("<li>Cakes</li>");
   });
 });
+
+describe("site customization", () => {
+  const b = validateBusiness(ok).data!;
+  it("uses the chosen theme colors", () => {
+    expect(buildSiteHtml(b, { theme: { name: "X", a: "#123456", b: "#abcdef" } })).toContain("#123456");
+  });
+  it("shows uploaded logo and photos, and drops non-image data", () => {
+    const px = "data:image/png;base64,iVBORw0KGgo=";
+    const html = buildSiteHtml(b, { logo: px, photos: [px, "javascript:alert(1)"] });
+    expect(html).toContain("Gallery");
+    expect(html).not.toContain("javascript:");
+  });
+});
