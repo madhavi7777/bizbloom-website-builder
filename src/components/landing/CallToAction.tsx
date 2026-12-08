@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { Logo } from "./Logo";
 
 export function CallToAction() {
@@ -8,9 +9,9 @@ export function CallToAction() {
         <div className="mx-auto max-w-5xl rounded-[2rem] bg-emerald-deep px-8 py-16 text-center text-primary-foreground shadow-soft">
           <h2 className="font-display text-3xl font-semibold sm:text-4xl">Ready to plant your corner of the web?</h2>
           <p className="mx-auto mt-4 max-w-xl opacity-80">Join local businesses launching beautiful websites with BizBloom.</p>
-          <a href="#home" className="mt-8 inline-flex items-center gap-2 rounded-full bg-cream px-8 py-4 font-semibold text-emerald-deep transition-transform hover:-translate-y-0.5">
+          <Link to="/create" className="mt-8 inline-flex items-center gap-2 rounded-full bg-cream px-8 py-4 font-semibold text-emerald-deep transition-transform hover:-translate-y-0.5">
             Create My Website <ArrowRight className="h-5 w-5" />
-          </a>
+          </Link>
         </div>
       </section>
       <footer className="border-t border-border">

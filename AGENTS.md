@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Landing page sections live in src/components/landing/ as small reusable components; why: keeps the route file thin.
+- Generated business sites are built as a single self-contained HTML string (src/lib/business.ts) used for both the iframe preview and download; why: preview and download always match.

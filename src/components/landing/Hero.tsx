@@ -1,4 +1,5 @@
-import { ArrowRight, Sparkles, Star } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Sparkles } from "lucide-react";
 
 export function Hero() {
   return (
@@ -15,13 +16,9 @@ export function Hero() {
             Tell BizBloom about your bakery, salon or shop, and get a beautiful, ready-to-share website in minutes. No code, no designers, no stress.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <a id="get-started" href="#features" className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-4 text-base font-semibold text-primary-foreground shadow-soft transition-all hover:-translate-y-0.5 hover:bg-emerald-deep">
+            <Link id="get-started" to="/create" className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-4 text-base font-semibold text-primary-foreground shadow-soft transition-all hover:-translate-y-0.5 hover:bg-emerald-deep">
               Create My Website <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-            </a>
-            <div className="flex items-center gap-2 px-2 text-sm text-muted-foreground">
-              <div className="flex text-gold">{Array.from({ length: 5 }, (_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}</div>
-              Loved by local owners
-            </div>
+            </Link>
           </div>
         </div>
         <Mockup />
@@ -51,10 +48,6 @@ function Mockup() {
             {[0, 1, 2].map((i) => <div key={i} className="h-16 rounded-xl bg-card" />)}
           </div>
         </div>
-      </div>
-      <div className="absolute -bottom-5 -left-4 rounded-2xl border border-border bg-card px-4 py-3 shadow-soft">
-        <p className="text-xs text-muted-foreground">Website ready in</p>
-        <p className="font-display text-xl font-semibold text-primary">3 minutes</p>
       </div>
     </div>
   );
